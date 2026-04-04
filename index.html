@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3D Icon Universe</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --secondary: #8b5cf6;
+      --accent: #f43f5e;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated Background Particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      animation: float-up 20s infinite linear;
+    }
+
+    @keyframes float-up {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% {
+        transform: translateY(-100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Floating Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.4;
+      animation: orb-float 15s infinite ease-in-out;
+      z-index: 0;
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--primary);
+      top: -10%;
+      left: -10%;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: var(--accent);
+      bottom: -10%;
+      right: -5%;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 250px;
+      height: 250px;
+      background: var(--secondary);
+      top: 50%;
+      left: 50%;
+      animation-delay: -10s;
+    }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -30px) scale(1.1); }
+      66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      margin-bottom: 60px;
+      animation: fade-in-down 1s ease-out;
+    }
+
+    @keyframes fade-in-down {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .header h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, #a5b4fc 50%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 300;
+    }
+
+    /* 3D Carousel Container */
+    .carousel-wrapper {
+      position: relative;
+      z-index: 10;
+      perspective: 1200px;
+      width: 100%;
+      max-width: 800px;
+      height: 400px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .carousel {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      transform-style: preserve-3d;
+      animation: rotate 25s linear infinite;
+      cursor: grab;
+    }
+
+    .carousel:active {
+      cursor: grabbing;
+      animation-play-state: paused;
+    }
+
+    .carousel.paused {
+      animation-play-state: paused;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    /* Individual Cards */
+    .card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateY(calc(var(--i) * 45deg)) translateZ(350px);
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: var(--shadow);
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shine Effect */
+    .card-inner::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 70%
+      );
+      transform: rotate(45deg);
+      transition: all 0.6s;
+      opacity: 0;
+    }
+
+    .card:hover .card-inner::before {
+      animation: shine 0.6s ease-in-out;
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); opacity: 0; }
+    }
+
+    .card:hover .card-inner {
+      transform: scale(1.15) translateZ(50px);
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .icon-wrapper {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.05));
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .card:hover .icon-wrapper {
+      transform: scale(1.1) rotate(-5deg);
+      background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.1));
+    }
+
+    .icon-wrapper i {
+      font-size: 40px;
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover .icon-wrapper i {
+      transform: scale(1.2);
+    }
+
+    /* Brand Colors on Hover */
+    .card[data-brand="github"]:hover .icon-wrapper { background: #333; }
+    .card[data-brand="linkedin"]:hover .icon-wrapper { background: #0077b5; }
+    .card[data-brand="instagram"]:hover .icon-wrapper { 
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); 
+    }
+    .card[data-brand="twitter"]:hover .icon-wrapper { background: #1da1f2; }
+    .card[data-brand="briefcase"]:hover .icon-wrapper { background: #f59e0b; }
+    .card[data-brand="project"]:hover .icon-wrapper { background: #10b981; }
+    .card[data-brand="code"]:hover .icon-wrapper { background: #6366f1; }
+    .card[data-brand="react"]:hover .icon-wrapper { background: #61dafb; }
+
+    .card-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+    }
+
+    .card:hover .card-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Controls */
+    .controls {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 16px;
+      margin-top: 60px;
+      animation: fade-in-up 1s ease-out 0.5s both;
+    }
+
+    @keyframes fade-in-up {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      color: white;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .control-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .control-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Speed Indicator */
+    .speed-indicator {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 12px 20px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.875rem;
+      z-index: 10;
+    }
+
+    .speed-value {
+      color: var(--primary-light);
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .carousel-wrapper {
+        height: 300px;
+      }
+
+      .carousel {
+        width: 150px;
+        height: 150px;
+      }
+
+      .card {
+        transform: rotateY(calc(var(--i) * 45deg)) translateZ(250px);
+      }
+
+      .icon-wrapper {
+        width: 60px;
+        height: 60px;
+      }
+
+      .icon-wrapper i {
+        font-size: 30px;
+      }
+
+      .card:hover .card-inner {
+        transform: scale(1.1) translateZ(30px);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header {
+        margin-bottom: 40px;
+      }
+
+      .carousel-wrapper {
+        height: 250px;
+      }
+
+      .carousel {
+        width: 120px;
+        height: 120px;
+      }
+
+      .card {
+        transform: rotateY(calc(var(--i) * 45deg)) translateZ(180px);
+      }
+
+      .controls {
+        margin-top: 40px;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .carousel {
+        animation: none;
+      }
+      
+      .particle, .orb {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Effects -->
+  <div class="particles" id="particles"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <h1>3D Icon Universe</h1>
+    <p>Hover to explore • Drag to rotate • Click to pause</p>
+  </header>
+
+  <!-- 3D Carousel -->
+  <div class="carousel-wrapper">
+    <div class="carousel" id="carousel">
+      <div class="card" style="--i: 0" data-brand="github">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fab fa-github"></i>
+          </div>
+          <span class="card-label">GitHub</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 1" data-brand="linkedin">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fab fa-linkedin-in"></i>
+          </div>
+          <span class="card-label">LinkedIn</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 2" data-brand="instagram">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fab fa-instagram"></i>
+          </div>
+          <span class="card-label">Instagram</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 3" data-brand="twitter">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fab fa-twitter"></i>
+          </div>
+          <span class="card-label">Twitter</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 4" data-brand="briefcase">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fas fa-briefcase"></i>
+          </div>
+          <span class="card-label">Portfolio</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 5" data-brand="project">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fas fa-project-diagram"></i>
+          </div>
+          <span class="card-label">Projects</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 6" data-brand="code">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fas fa-code"></i>
+          </div>
+          <span class="card-label">Code</span>
+        </div>
+      </div>
+      <div class="card" style="--i: 7" data-brand="react">
+        <div class="card-inner">
+          <div class="icon-wrapper">
+            <i class="fab fa-react"></i>
+          </div>
+          <span class="card-label">React</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button class="control-btn" onclick="adjustSpeed(-5)" title="Slower">
+      <i class="fas fa-minus"></i>
+    </button>
+    <button class="control-btn" onclick="togglePause()" id="pauseBtn" title="Pause/Play">
+      <i class="fas fa-pause"></i>
+    </button>
+    <button class="control-btn" onclick="adjustSpeed(5)" title="Faster">
+      <i class="fas fa-plus"></i>
+    </button>
+    <button class="control-btn" onclick="reverseDirection()" title="Reverse">
+      <i class="fas fa-sync-alt"></i>
+    </button>
+  </div>
+
+  <!-- Speed Indicator -->
+  <div class="speed-indicator">
+    Speed: <span class="speed-value" id="speedValue">Normal</span>
+  </div>
+
+  <script>
+    // Create particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+        container.appendChild(particle);
+      }
+    }
+
+    createParticles();
+
+    // Carousel Controls
+    let currentSpeed = 25;
+    let isPaused = false;
+    let isReversed = false;
+    const carousel = document.getElementById('carousel');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const speedValue = document.getElementById('speedValue');
+
+    function adjustSpeed(delta) {
+      currentSpeed = Math.max(5, Math.min(60, currentSpeed - delta));
+      updateAnimation();
+      updateSpeedLabel();
+    }
+
+    function updateAnimation() {
+      const direction = isReversed ? 'reverse' : 'normal';
+      carousel.style.animation = `rotate ${currentSpeed}s linear infinite ${direction}`;
+    }
+
+    function updateSpeedLabel() {
+      if (currentSpeed <= 10) speedValue.textContent = 'Fast';
+      else if (currentSpeed <= 20) speedValue.textContent = 'Quick';
+      else if (currentSpeed <= 30) speedValue.textContent = 'Normal';
+      else if (currentSpeed <= 45) speedValue.textContent = 'Slow';
+      else speedValue.textContent = 'Very Slow';
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      if (isPaused) {
+        carousel.classList.add('paused');
+        pauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+      } else {
+        carousel.classList.remove('paused');
+        pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+      }
+    }
+
+    function reverseDirection() {
+      isReversed = !isReversed;
+      updateAnimation();
+    }
+
+    // Drag to rotate (mouse)
+    let isDragging = false;
+    let startX = 0;
+    let currentRotation = 0;
+
+    carousel.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      carousel.style.cursor = 'grabbing';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.clientX - startX;
+      currentRotation += deltaX * 0.5;
+      carousel.style.transform = `rotateY(${currentRotation}deg)`;
+      startX = e.clientX;
+    });
+
+    document.addEventListener('mouseup', () => {
+      isDragging = false;
+      carousel.style.cursor = 'grab';
+    });
+
+    // Touch support for mobile
+    carousel.addEventListener('touchstart', (e) => {
+      isDragging = true;
+      startX = e.touches[0].clientX;
+    });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      const deltaX = e.touches[0].clientX - startX;
+      currentRotation += deltaX * 0.5;
+      carousel.style.transform = `rotateY(${currentRotation}deg)`;
+      startX = e.touches[0].clientX;
+    });
+
+    document.addEventListener('touchend', () => {
+      isDragging = false;
+    });
+
+    // Click card to open link (example functionality)
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        if (!isDragging) {
+          const brand = card.dataset.brand;
+          console.log(`Clicked ${brand}`);
+          // Add your navigation logic here
+        }
+      });
+    });
+  </script>
+</body>
+</html>
